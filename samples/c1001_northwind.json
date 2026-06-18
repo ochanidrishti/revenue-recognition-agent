@@ -1,0 +1,66 @@
+{
+  "contract_id": "C-1001",
+  "customer_name": "Northwind Federal Credit Union",
+  "provider_name": "Lumenstack Analytics, Inc.",
+  "signed_date": "2025-10-15",
+  "currency": "USD",
+  "billing": {
+    "frequency": "annual_upfront",
+    "payment_terms_days": 45,
+    "payment_method": "ACH"
+  },
+  "line_items": [
+    {
+      "sku": "SUB-ENT-CUSTOM",
+      "po_name": "Enterprise Subscription (annual)",
+      "category": "subscription",
+      "fee": 182400,
+      "ssp": 182400,
+      "service_start": "2025-10-15",
+      "service_end": "2026-10-14",
+      "recognition": "over_time_ratable",
+      "distinct": true
+    },
+    {
+      "sku": "PS-IMPL",
+      "po_name": "Implementation & Onboarding Services",
+      "category": "implementation",
+      "fee": 28000,
+      "ssp": 28000,
+      "service_start": "2025-10-15",
+      "service_end": null,
+      "recognition": "milestone",
+      "distinct": true,
+      "milestones": [
+        {"date": "2025-11-15", "amount": 9333.33, "description": "Milestone 1 — Kickoff & data integration"},
+        {"date": "2025-12-15", "amount": 9333.33, "description": "Milestone 2 — Configuration & training"},
+        {"date": "2026-01-15", "amount": 9333.34, "description": "Milestone 3 — Go-live & acceptance"}
+      ]
+    }
+  ],
+  "variable_consideration": [
+    {
+      "description": "SLA uptime credit: 10% of monthly fee if uptime < 99.9%",
+      "vc_type": "sla_credit",
+      "constrained": true,
+      "notes": "Constrained per ASC 606-10-32-11; no estimate booked."
+    },
+    {
+      "description": "SLA uptime credit: 25% of monthly fee if uptime < 99.0%",
+      "vc_type": "sla_credit",
+      "constrained": true
+    },
+    {
+      "description": "SLA uptime credit: 50% of monthly fee if uptime < 95.0%",
+      "vc_type": "sla_credit",
+      "constrained": true
+    },
+    {
+      "description": "Late-payment interest at 1.0% per month on past-due AR",
+      "vc_type": "late_fee",
+      "constrained": true,
+      "notes": "Recognized in period incurred per MSA §2.5."
+    }
+  ],
+  "notes": "MSA-C-1001-2025. Auto-renewing 12-month terms; non-renewal requires 30 days written notice."
+}

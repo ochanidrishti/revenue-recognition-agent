@@ -1,0 +1,55 @@
+{
+  "contract_id": "C-1001-NOVC",
+  "customer_name": "Northwind Federal Credit Union",
+  "provider_name": "Lumenstack Analytics, Inc.",
+  "signed_date": "2025-10-15",
+  "currency": "USD",
+  "billing": {
+    "frequency": "annual_upfront",
+    "payment_terms_days": 45,
+    "payment_method": "ACH"
+  },
+  "line_items": [
+    {
+      "sku": "SUB-ENT-CUSTOM",
+      "po_name": "Enterprise Subscription (annual)",
+      "category": "subscription",
+      "fee": 182400,
+      "ssp": 182400,
+      "service_start": "2025-10-15",
+      "service_end": "2026-10-14",
+      "recognition": "over_time_ratable",
+      "distinct": true
+    },
+    {
+      "sku": "PS-IMPL",
+      "po_name": "Implementation & Onboarding Services",
+      "category": "implementation",
+      "fee": 28000,
+      "ssp": 28000,
+      "service_start": "2025-10-15",
+      "service_end": null,
+      "recognition": "milestone",
+      "distinct": true,
+      "milestones": [
+        {
+          "date": "2025-11-15",
+          "amount": 9333.33,
+          "description": "Milestone 1 \u2014 Kickoff & data integration"
+        },
+        {
+          "date": "2025-12-15",
+          "amount": 9333.33,
+          "description": "Milestone 2 \u2014 Configuration & training"
+        },
+        {
+          "date": "2026-01-15",
+          "amount": 9333.34,
+          "description": "Milestone 3 \u2014 Go-live & acceptance"
+        }
+      ]
+    }
+  ],
+  "variable_consideration": [],
+  "notes": "MSA-C-1001-2025. Auto-renewing 12-month terms; non-renewal requires 30 days written notice."
+}

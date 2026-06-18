@@ -1,0 +1,3 @@
+contract_id,customer_name,provider_name,signed_date,currency,billing_frequency,payment_terms_days,payment_method,sku,po_name,category,fee,ssp,service_start,service_end,recognition,milestones,discount,distinct
+C-1001,Northwind Federal Credit Union,"Lumenstack Analytics, Inc.",2025-10-15,USD,annual_upfront,45,ACH,SUB-ENT-CUSTOM,Enterprise Subscription (annual),subscription,182400,182400,2025-10-15,2026-10-14,over_time_ratable,,0,true
+C-1001,Northwind Federal Credit Union,"Lumenstack Analytics, Inc.",2025-10-15,USD,annual_upfront,45,ACH,PS-IMPL,Implementation & Onboarding Services,implementation,28000,28000,2025-10-15,,milestone,2025-11-15:9333.33;2025-12-15:9333.33;2026-01-15:9333.34,0,true
