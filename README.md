@@ -14,7 +14,9 @@ The math is implemented in deterministic Python — same CSV in, same workbook o
 
 ## Live demo
 
-[Streamlit Cloud URL goes here once deployed]
+**Try it now:** <https://asc606-workbench.streamlit.app>
+
+No account needed. Use the sidebar to download the sample CSV, then upload it back to see the full workflow.
 
 ## Run locally
 
