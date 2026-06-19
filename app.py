@@ -9,6 +9,7 @@ Run locally:
 from __future__ import annotations
 
 import io
+import os
 import zipfile
 from pathlib import Path
 
@@ -16,10 +17,13 @@ import streamlit as st
 
 from engine import (
     CSVParseError,
+    PDFParseError,
     allocate,
     build_journal_entries,
     build_schedule,
+    extract_text,
     parse_csv_text,
+    parse_pdf_text,
     write_workbook,
 )
 
@@ -34,6 +38,17 @@ st.set_page_config(
 
 ROOT = Path(__file__).parent
 SAMPLE_CSV = ROOT / "samples" / "c1001_northwind.csv"
+
+
+def _resolve_anthropic_key() -> str | None:
+    """Streamlit Cloud secret → env var → None."""
+    try:
+        if "ANTHROPIC_API_KEY" in st.secrets:
+            return st.secrets["ANTHROPIC_API_KEY"]
+    except Exception:
+        # st.secrets raises if no secrets.toml exists locally
+        pass
+    return os.environ.get("ANTHROPIC_API_KEY")
 
 
 # ---------- sidebar ----------
@@ -76,7 +91,7 @@ st.caption(
     "PO breakdown, deferred-revenue schedule, and journal entries."
 )
 
-tab_csv, tab_pdf = st.tabs(["Upload CSV", "Upload PDF (coming soon)"])
+tab_csv, tab_pdf = st.tabs(["Upload CSV", "Upload PDF"])
 
 
 # ---------- helpers ----------
@@ -240,9 +255,96 @@ with tab_csv:
 # ---------- PDF tab ----------
 
 with tab_pdf:
-    st.info(
-        "**PDF upload — coming soon.** Phase 1.5 will parse signed contract "
-        "PDFs into the same workbook output. For now, hand-transcribe the "
-        "key terms into the CSV.",
-        icon="🚧",
+    st.subheader("1. Upload a signed contract PDF")
+    st.caption(
+        "Claude reads the contract text and extracts terms into the same "
+        "Contract schema the CSV path uses. The math is still deterministic — "
+        "only the extraction step uses the LLM."
     )
+
+    api_key = _resolve_anthropic_key()
+    if not api_key:
+        st.error(
+            "**No Anthropic API key configured.** "
+            "PDF parsing needs Claude API access. Set `ANTHROPIC_API_KEY` as a "
+            "Streamlit Cloud secret (Settings → Secrets) or an environment "
+            "variable locally.",
+            icon="🔑",
+        )
+        st.stop()
+
+    pdf_upload = st.file_uploader(
+        "Drag a contract PDF here, or click to browse",
+        type=["pdf"],
+        key="pdf_upload",
+    )
+
+    if pdf_upload is None:
+        st.info(
+            "Drop a PDF to begin. The agent extracts customer, line items, "
+            "billing terms, milestones, and SLA / variable consideration "
+            "clauses into a Contract JSON, then runs the same deterministic "
+            "engine as the CSV path.",
+            icon="ℹ️",
+        )
+    else:
+        with st.spinner("Extracting text from PDF..."):
+            try:
+                text = extract_text(pdf_upload.getvalue())
+            except Exception as e:
+                st.error(f"Failed to read PDF: {e}")
+                st.stop()
+
+        if not text.strip():
+            st.error(
+                "Extracted PDF text is empty. Is this a scanned image? "
+                "OCR isn't supported yet — re-save as a text-based PDF."
+            )
+            st.stop()
+
+        with st.expander(f"📄 Extracted text ({len(text):,} chars)", expanded=False):
+            st.text(text[:8000] + ("..." if len(text) > 8000 else ""))
+
+        with st.spinner("Claude is extracting contract terms..."):
+            try:
+                contract = parse_pdf_text(text, api_key=api_key)
+            except PDFParseError as e:
+                st.error(f"**Extraction failed:** {e}")
+                st.stop()
+
+        st.success(
+            f"Extracted contract **{contract.contract_id}** — "
+            f"{contract.customer_name}, TCV ${contract.total_contract_value:,.2f}, "
+            f"{len(contract.line_items)} line items."
+        )
+
+        st.subheader("2. Review parsed contract")
+        _render_contract_preview([contract])
+
+        st.subheader("3. Generate workbook")
+        if st.button(
+            "Generate ASC 606 workbook",
+            type="primary",
+            use_container_width=True,
+            key="pdf_generate",
+        ):
+            with st.spinner("Running engine..."):
+                data, summaries = _process_contracts([contract])
+            s = summaries[0]
+            st.markdown(
+                f"**Engine result** — {s['je_count']} JEs across "
+                f"{s['months']} months, balanced: "
+                f"{'✓' if s['balanced'] else '✗'}"
+            )
+            file_name = (
+                f"{contract.contract_id}_"
+                f"{contract.customer_name.replace(' ', '_')}_ASC606.xlsx"
+            )
+            st.download_button(
+                "⬇  Download workbook",
+                data=data,
+                file_name=file_name,
+                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                use_container_width=True,
+                type="primary",
+            )

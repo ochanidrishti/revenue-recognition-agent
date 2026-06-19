@@ -16,7 +16,7 @@ The math is implemented in deterministic Python — same CSV in, same workbook o
 
 **Try it now:** <https://asc606-workbench.streamlit.app>
 
-No account needed. Use the sidebar to download the sample CSV, then upload it back to see the full workflow.
+No account needed. Use the sidebar to download the sample CSV, then upload it back to see the full workflow. The PDF tab takes a signed contract PDF and uses Claude to extract the line items into the same Contract schema; the math downstream stays fully deterministic.
 
 ## Run locally
 
